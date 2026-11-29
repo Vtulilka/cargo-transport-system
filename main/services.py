@@ -11,7 +11,10 @@ from .models import (
     Address,
     Cargo,
     CargoType,
+    Dispatcher,
 )
+
+from django.contrib.auth.hashers import check_password
 
 def positive_decimal(value, field_name):
     try:
@@ -210,3 +213,27 @@ def cancel_order(order_number, access_code):
     order.save(update_fields=['status'])
 
     return order
+
+def authenticate_dispatcher(login, password):
+    # Проверяем входные данные
+    if not isinstance(login, str) or not isinstance(password, str):
+        raise ValidationError('Неверный логин или пароль')
+
+    login = login.strip()
+
+    if not login or not password:
+        raise ValidationError('Неверный логин или пароль')
+
+    # Ищем диспетчера по логину
+    dispatcher = Dispatcher.objects.filter(
+        login=login
+    ).first()
+
+    # Проверяем пароль по сохраненному хешу
+    if dispatcher is None or not check_password(
+        password,
+        dispatcher.password_hash
+    ):
+        raise ValidationError('Неверный логин или пароль')
+
+    return dispatcher
