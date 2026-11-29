@@ -173,3 +173,40 @@ def get_order_by_credentials(order_number, access_code):
         )
 
     return order
+
+@transaction.atomic
+def cancel_order(order_number, access_code):
+    # Проверяем номер заказа и код доступа
+    order = get_order_by_credentials(
+        order_number,
+        access_code
+    )
+
+    # Блокируем запись на время изменения статуса
+    order = Order.objects.select_for_update().get(
+        pk=order.pk
+    )
+
+    # Статусы, при которых отмена разрешена
+    allowed_statuses = [
+        'Принят',
+        'В обработке',
+        'Запланирован'
+    ]
+
+    # Провреяем возможность отмены
+    if order.status.status_name not in allowed_statuses:
+        raise ValidationError(
+            'Отмена заказа недоступна при текущем статусе'
+        )
+
+    # Получаем статус "Отменен"
+    cancelled_status = OrderStatus.objects.get(
+        status_name='Отменен'
+    )
+
+    # Изменяем статус заказа
+    order.status = cancelled_status
+    order.save(update_fields=['status'])
+
+    return order
