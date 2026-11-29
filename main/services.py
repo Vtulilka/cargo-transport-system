@@ -136,3 +136,40 @@ def create_order(
     order.refresh_from_db()
 
     return order
+
+def get_order_by_credentials(order_number, access_code):
+    # Проверяем типы входных данных
+    if not isinstance(order_number, str) or not isinstance(access_code, str):
+        raise ValidationError(
+            'Неверный номер заказа или код доступа'
+        )
+
+    # Убираем лишние пробелы
+    order_number = order_number.strip()
+    access_code = access_code.strip().upper()
+
+    # Проверяем заполнение полей
+    if not order_number or not access_code:
+        raise ValidationError(
+            'Необходимо указать номер заказа и код доступа'
+        )
+
+    # Ищем заказ по двум значениям одновременно
+    order = (
+        Order.objects
+        .select_related('status')
+        .prefetch_related('addresses')
+        .filter(
+            order_number=order_number,
+            access_code=access_code
+        )
+        .first()
+    )
+
+    # Если совпадений нет - возвращаем ошибку
+    if order is None:
+        raise ValidationError(
+            'Неверный номер заказа или код доступа'
+        )
+
+    return order
