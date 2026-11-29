@@ -13,6 +13,8 @@ from .dispatcher_auth import (
     dispatcher_required,
 )
 
+from .services import open_dispatcher_order
+
 def home(request):
     return render(request, 'home.html')
 
@@ -68,4 +70,56 @@ def dispatcher_logout(request):
 
     return JsonResponse({
         'success': True
+    })
+
+@dispatcher_required
+@require_POST
+def dispatcher_order_detail(request, order_id):
+    try:
+        order = open_dispatcher_order(order_id)
+
+    except ValidationError as error:
+        message = error.messages[0]
+
+        status_code = 404 if message == 'Заказ не найден' else 400
+
+        return JsonResponse(
+            {'error': message},
+            status=status_code
+        )
+
+    # Получаем адреса заказа
+    addresses = {
+        address.address_type: address.address_text
+        for address in order.addresses.all()
+    }
+
+    # Получаем сведения о грузе
+    cargo = getattr(order, 'cargo', None)
+
+    cargo_data = None
+
+    if cargo is not None:
+        cargo_data = {
+            'type': cargo.cargo_type.type_name,
+            'weight': str(cargo.weight),
+            'volume': str(cargo.volume)
+        }
+
+    # Возвращаем подробную информацию
+    return JsonResponse({
+        'order_number': order.order_number,
+        'access_code': order.access_code,
+        'client_type': order.client_type,
+        'client_name': order.client_name,
+        'phone': order.phone,
+        'status': order.status.status_name,
+        'transport_date': order.transport_date.isoformat(),
+        'deadline': order.deadline.isoformat(),
+        'origin': addresses.get('origin'),
+        'destination': addresses.get('destination'),
+        'cargo': cargo_data,
+        'distance': str(order.distance),
+        'price': str(order.price) if order.price is not None else None,
+        'comment': order.comment
     })

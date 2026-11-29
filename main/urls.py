@@ -4,6 +4,7 @@ from .views import (
     orders_list,
     dispatcher_login,
     dispatcher_logout,
+    dispatcher_order_detail,
 )
 
 urlpatterns = [
@@ -18,5 +19,10 @@ urlpatterns = [
         'dispatcher/logout/',
         dispatcher_logout,
         name='dispatcher_logout'
+    ),
+    path(
+        'dispatcher/orders/<int:order_id>/',
+        dispatcher_order_detail,
+        name='dispatcher_order_detail'
     ),
 ]

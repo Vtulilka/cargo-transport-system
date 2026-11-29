@@ -1,5 +1,5 @@
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -237,3 +237,54 @@ def authenticate_dispatcher(login, password):
         raise ValidationError('Неверный логин или пароль')
 
     return dispatcher
+
+@transaction.atomic
+def open_dispatcher_order(order_id):
+    # Получаем заказ и блокируем его на время обработки
+    try:
+        order = (
+            Order.objects
+            .select_for_update()
+            .get(pk=order_id)
+        )
+    except Order.DoesNotExist:
+        raise ValidationError('Заказ не найден')
+
+    # Рассчитываем стоимость, только елси она еще не определена
+    if order.price is None:
+
+        # Получаем сведения о грузе
+        try:
+            cargo = order.cargo
+        except Cargo.DoesNotExist:
+            raise ValidationError(
+                'Для заказа не указаны сведения о грузе'
+            )
+
+        # Фиксированный базовый тариф: 100 рублей за километр
+        base_tariff = Decimal('100.00')
+
+        # Коэффициент зависит от типа груза
+        coefficient = cargo.cargo_type.tariff_coefficient
+
+        if coefficient <= 0:
+            raise ValidationError(
+                'Некорректный тарифный коэффициент'
+            )
+
+        # Рассчитываем стоимость перевозки
+        price = (
+            order.distance * base_tariff * coefficient
+        ).quantize(
+            Decimal('0.01'),
+            rounding=ROUND_HALF_UP
+        )
+
+        # Сохраняем рассчитанную стоимость в PostgreSQL
+        Order.objects.filter(pk=order.pk).update(
+            price=price
+        )
+
+        order.price = price
+
+    return order
