@@ -13,7 +13,12 @@ from .dispatcher_auth import (
     dispatcher_required,
 )
 
-from .services import open_dispatcher_order, change_order_status
+from .services import (
+    open_dispatcher_order,
+    change_order_status,
+    prepare_transport_plan,
+    create_transport_plan,
+)
 
 def home(request):
     return render(request, 'home.html')
@@ -159,4 +164,99 @@ def dispatcher_change_order_status(request, order_id):
         'success': True,
         'order_number': order.order_number,
         'status': order.status.status_name
+    })
+
+@dispatcher_required
+@require_POST
+def dispatcher_prepare_transport_plan(request, order_id):
+    try:
+        pairs = prepare_transport_plan(
+            order_id,
+            request.dispatcher
+        )
+    except ValidationError as error:
+        message = error.messages[0]
+
+        status_code = 404 if message == 'Заказ не найден' else 400
+
+        return JsonResponse(
+            {'error': message},
+            status=status_code
+        )
+
+    # Если подходящих ресурсов нет,
+    # заказ уже автоматически отклонен
+    if not pairs:
+        return JsonResponse({
+            'success': True,
+            'status': 'Отклонен',
+            'options': []
+        })
+
+    # Возвращаем доступные пары для выбора диспетчером
+    options = []
+
+    for driver, vehicle in pairs:
+        options.append({
+            'driver_id': driver.pk,
+            'driver_name': driver.full_name,
+            'vehicle_id': vehicle.pk,
+            'vehicle_model': vehicle.model,
+            'registration_number': vehicle.registration_number
+        })
+
+    return JsonResponse({
+        'success': True,
+        'status': 'В обработке',
+        'options': options
+    })
+
+@dispatcher_required
+@require_POST
+def dispatcher_create_transport_plan(request, order_id):
+    # Получаем выбранные ресурсы
+    try:
+        driver_id = int(request.POST.get('driver_id', ''))
+        vehicle_id = int(request.POST.get('vehicle_id', ''))
+    except (TypeError, ValueError):
+        return JsonResponse(
+            {'error': 'Необходимо выбрать водителя и автомобиль'},
+            status=400
+        )
+
+    if driver_id <= 0 or vehicle_id <= 0:
+        return JsonResponse(
+            {'error': 'Некорректные идентификаторы ресурсов'},
+            status=400
+        )
+
+    # Формируем план перевозки
+    try:
+        plan = create_transport_plan(
+            order_id=order_id,
+            driver_id=driver_id,
+            vehicle_id=vehicle_id,
+            dispatcher=request.dispatcher
+        )
+
+    except ValidationError as error:
+        message = error.messages[0]
+
+        status_code = 404 if message == 'Заказ не найден' else 400
+
+        return JsonResponse(
+            {'error': message},
+            status=status_code
+        )
+
+    # Возвращаем результат
+    return JsonResponse({
+        'success': True,
+        'plan_id': plan.pk,
+        'order_number': plan.order.order_number,
+        'status': plan.order.status.status_name,
+        'driver': plan.driver.full_name,
+        'vehicle': plan.vehicle.model,
+        'planned_start': plan.planned_start.isoformat(),
+        'planned_end': plan.planned_end.isoformat()
     })

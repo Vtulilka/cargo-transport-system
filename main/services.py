@@ -13,6 +13,8 @@ from .models import (
     CargoType,
     Dispatcher,
     TransportPlan,
+    Driver,
+    Vehicle,
 )
 
 from django.contrib.auth.hashers import check_password
@@ -365,3 +367,209 @@ def change_order_status(order_id, new_status_name, dispatcher):
     order.save(update_fields=update_fields)
 
     return order
+
+def find_suitable_resources(order_id):
+    # Получаем заказ
+    try:
+        order = Order.objects.select_related('status').get(
+            pk=order_id
+        )
+    except Order.DoesNotExist:
+        raise ValidationError('Заказ не найден')
+
+    # Планирование доступно только для заказов в обработке
+    if order.status.status_name != 'В обработке':
+        raise ValidationError(
+            'Заказ должен находиться в статусе «В обработке»'
+        )
+
+    # Получаем характеристики груза
+    try:
+        cargo = order.cargo
+    except Cargo.DoesNotExist:
+        raise ValidationError(
+            'Для заказа не указаны сведения о грузе'
+        )
+
+    # Находим планы, пересекающиеся по времени
+    busy_plans = TransportPlan.objects.filter(
+        planned_start__lt=order.deadline,
+        planned_end__gt=order.transport_date,
+        order__status__status_name__in=[
+            'Запланирован',
+            'Перевозится'
+        ]
+    )
+
+    # Получаем идентификаторы занятых ресурсов
+    busy_drivers = set(
+        busy_plans.values_list('driver_id', flat=True)
+    )
+
+    busy_vehicles = set(
+        busy_plans.values_list('vehicle_id', flat=True)
+    )
+
+    # Подбираем автомобили по массе и объему груза
+    vehicles = Vehicle.objects.filter(
+        load_capacity__gte=cargo.weight,
+        volume_capacity__gte=cargo.volume
+    ).select_related('required_category')
+
+    suitable_pairs = []
+
+    for vehicle in vehicles:
+
+        # Пропускаем занятые автомобили
+        if vehicle.pk in busy_vehicles:
+            continue
+
+        # Ищем водителей с подходящей категорией прав
+        drivers = Driver.objects.filter(
+            license_categories=vehicle.required_category
+        ).distinct()
+
+        for driver in drivers:
+
+            # Пропускаем занятых водителей
+            if driver.pk in busy_drivers:
+                continue
+
+            suitable_pairs.append((driver, vehicle))
+
+    return suitable_pairs
+
+@transaction.atomic
+def create_transport_plan(order_id, driver_id, vehicle_id, dispatcher):
+
+    # Проверяем диспетчера
+    if (
+        not isinstance(dispatcher, Dispatcher)
+        or dispatcher.pk is None
+        or not Dispatcher.objects.filter(pk=dispatcher.pk).exists()
+    ):
+        raise ValidationError('Диспетчер не найден')
+
+    # Получаем заказ с блокировкой
+    try:
+        order = Order.objects.select_for_update().get(
+            pk=order_id
+        )
+    except Order.DoesNotExist:
+        raise ValidationError('Заказ не найден')
+
+    # Формирование плана доступно только при обработке
+    if order.status.status_name != 'В обработке':
+        raise ValidationError(
+            'Заказ должен находиться в статусе «В обработке»'
+        )
+
+    # Проверяем, что план еще не существует
+    if TransportPlan.objects.filter(order=order).exists():
+        raise ValidationError(
+            'Для заказа уже сформирован план перевозки'
+        )
+
+    # Блокируем выбранные ресурсы
+    try:
+        driver = Driver.objects.select_for_update().get(
+            pk=driver_id
+        )
+    except Driver.DoesNotExist:
+        raise ValidationError('Водитель не найден')
+
+    try:
+        vehicle = Vehicle.objects.select_for_update().get(
+            pk=vehicle_id
+        )
+    except Vehicle.DoesNotExist:
+        raise ValidationError('Автомобиль не найден')
+
+    # Повторно проверяем доступность выбранной пары
+    available_pairs = find_suitable_resources(order.pk)
+
+    pair_available = any(
+        d.pk == driver.pk and v.pk == vehicle.pk
+        for d, v in available_pairs
+    )
+
+    if not pair_available:
+        raise ValidationError(
+            'Выбранные водитель и автомобиль больше недоступны'
+        )
+
+    # Сохраняем план перевозки
+    plan = TransportPlan.objects.create(
+        order=order,
+        driver=driver,
+        vehicle=vehicle,
+        planned_start=order.transport_date,
+        planned_end=order.deadline
+    )
+
+    # Получаем новый статус
+    planned_status = OrderStatus.objects.get(
+        status_name='Запланирован'
+    )
+
+    # Передаем автора изменения триггеру PostgreSQL
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT set_config(" \
+            "'app.status_change_dispatcher_id', %s, true)",
+            [str(dispatcher.pk)]
+        )
+
+    # Автоматически устанавливаем статус
+    order.status = planned_status
+    order.save(update_fields=['status'])
+
+    return plan
+
+@transaction.atomic
+def prepare_transport_plan(order_id, dispatcher):
+    # Проверяем диспетчера
+    if (
+        not isinstance(dispatcher, Dispatcher)
+        or dispatcher.pk is None
+        or not Dispatcher.objects.filter(pk=dispatcher.pk).exists()
+    ):
+        raise ValidationError('Диспетчер не найден')
+
+    # Получаем заказ с блокировкой
+    try:
+        order = Order.objects.select_for_update().get(
+            pk=order_id
+        )
+    except Order.DoesNotExist:
+        raise ValidationError('Заказ не найден')
+
+    # Проверяем текущий статус
+    if order.status.status_name != 'В обработке':
+        raise ValidationError(
+            'Заказ должен находиться в статусе «В обработке»'
+        )
+
+    # Ищем доступные пары водитель-автомобиль
+    available_pairs = find_suitable_resources(order.pk)
+
+    # Если варианты найдены, возвращаем их диспетчеру
+    if available_pairs:
+        return available_pairs
+
+    # Если вариантов нет, автоматически отклоняем заказ
+    rejected_status = OrderStatus.objects.get(
+        status_name='Отклонен'
+    )
+
+    # Изменение выполняет система, а не диспетчер вручную
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT set_config(" \
+            "'app.status_change_dispatcher_id', '', true)"
+        )
+
+    order.status = rejected_status
+    order.save(update_fields=['status'])
+
+    return []
