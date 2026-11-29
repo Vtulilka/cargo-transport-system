@@ -13,7 +13,7 @@ from .dispatcher_auth import (
     dispatcher_required,
 )
 
-from .services import open_dispatcher_order
+from .services import open_dispatcher_order, change_order_status
 
 def home(request):
     return render(request, 'home.html')
@@ -122,4 +122,41 @@ def dispatcher_order_detail(request, order_id):
         'distance': str(order.distance),
         'price': str(order.price) if order.price is not None else None,
         'comment': order.comment
+    })
+
+@dispatcher_required
+@require_POST
+def dispatcher_change_order_status(request, order_id):
+    # Получаем новый статус из Post-запроса
+    new_status = request.POST.get('status', '').strip()
+
+    if not new_status:
+        return JsonResponse(
+            {'error': 'Не указан новый статус заказа'},
+            status=400
+        )
+
+    try:
+        # Изменяем статус от имени авторизованного диспетчера
+        order = change_order_status(
+            order_id,
+            new_status,
+            request.dispatcher
+        )
+
+    except ValidationError as error:
+        message = error.messages[0]
+
+        status_code = 404 if message == 'Заказ не найден' else 400
+
+        return JsonResponse(
+            {'error': message},
+            status=status_code
+        )
+
+    # Возвращаем результат
+    return JsonResponse({
+        'success': True,
+        'order_number': order.order_number,
+        'status': order.status.status_name
     })

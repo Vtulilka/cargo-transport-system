@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import transaction, connection
 from django.utils import timezone
 
 from .models import (
@@ -12,6 +12,7 @@ from .models import (
     Cargo,
     CargoType,
     Dispatcher,
+    TransportPlan,
 )
 
 from django.contrib.auth.hashers import check_password
@@ -286,5 +287,81 @@ def open_dispatcher_order(order_id):
         )
 
         order.price = price
+
+    return order
+
+# Разрешенные ручные переходы статусов
+DISPATCHER_STATUS_TRANSITIONS = {
+    'Принят': ['В обработке'],
+    'Запланирован': ['Перевозится'],
+    'Перевозится': ['Завершен'],
+}
+
+@transaction.atomic
+def change_order_status(order_id, new_status_name, dispatcher):
+    # Проверяем диспетчера
+    if (
+        not isinstance(dispatcher, Dispatcher)
+        or dispatcher.pk is None
+        or not Dispatcher.objects.filter(pk=dispatcher.pk).exists()
+    ):
+        raise ValidationError('Диспетчер не найден')
+
+    # Получаем заказ с блокировкой
+    try:
+        order = Order.objects.select_for_update().get(
+            pk=order_id
+        )
+    except Order.DoesNotExist:
+        raise ValidationError('Заказ не найден')
+
+    current_status = order.status.status_name
+
+    # Проверяем разрешенный переход
+    allowed = DISPATCHER_STATUS_TRANSITIONS.get(
+        current_status, []
+    )
+
+    if new_status_name not in allowed:
+        raise ValidationError(
+            f'Нельзя изменить статус с '
+            f'«{current_status}» на «{new_status_name}»'
+        )
+
+    # Начать перевозку можно только при наличии плана
+    if new_status_name == 'Перевозится':
+        if not TransportPlan.objects.filter(
+            order_id=order.pk
+        ).exists():
+            raise ValidationError(
+                'Невозможно начать перевозку без плана'
+            )
+
+    # Получаем новый статус
+    try:
+        new_status = OrderStatus.objects.get(
+            status_name=new_status_name
+        )
+    except OrderStatus.DoesNotExist:
+        raise ValidationError('Указанный статус не найден')
+
+    # Передаем идентификатор диспетчера триггеру
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT set_config(" \
+            "'app.status_change_dispatcher_id', %s, true)",
+            [str(dispatcher.pk)]
+        )
+
+    # Изменяем статус заказа
+    order.status = new_status
+    update_fields = ['status']
+
+    # Закрепляем диспетчера при начале обработки
+    if new_status_name == 'В обработке':
+        order.dispatcher = dispatcher
+        update_fields.append('dispatcher')
+
+    order.save(update_fields=update_fields)
 
     return order
