@@ -8,6 +8,7 @@ from .views import (
     dispatcher_change_order_status,
     dispatcher_prepare_transport_plan,
     dispatcher_create_transport_plan,
+    dispatcher_order_history,
 )
 
 urlpatterns = [
@@ -42,5 +43,10 @@ urlpatterns = [
         'dispatcher/orders/<int:order_id>/confirm-plan/',
         dispatcher_create_transport_plan,
         name='dispatcher_create_transport_plan'
+    ),
+    path(
+        'dispatcher/orders/<int:order_id>/history/',
+        dispatcher_order_history,
+        name='dispatcher_order_history'
     ),
 ]

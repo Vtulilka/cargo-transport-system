@@ -260,3 +260,46 @@ def dispatcher_create_transport_plan(request, order_id):
         'planned_start': plan.planned_start.isoformat(),
         'planned_end': plan.planned_end.isoformat()
     })
+
+@dispatcher_required
+def dispatcher_order_history(request, order_id):
+    # Получаем заказ
+    try:
+        order = Order.objects.get(pk=order_id)
+    except Order.DoesNotExist:
+        return JsonResponse(
+            {'error': 'Заказ не найден'},
+            status=404
+        )
+
+    # Получаем историю изменения статусов
+    history = order.status_history.select_related(
+        'status',
+        'dispatcher'
+    ).order_by('changed_at', 'pk')
+
+    history_data = []
+
+    for entry in history:
+        status_name = entry.status.status_name
+
+        # Определяем отображаемое имя автора
+        if entry.dispatcher_id is not None:
+            changed_by = entry.dispatcher.login
+        elif status_name == 'Отклонен':
+            changed_by = 'Система'
+        elif status_name == 'Отменен':
+            changed_by = 'Клиент'
+        else:
+            changed_by = 'Не указан'
+
+        history_data.append({
+            'status': status_name,
+            'changed_at': entry.changed_at.isoformat(),
+            'changed_by': changed_by
+        })
+
+    return JsonResponse({
+        'order_number': order.order_number,
+        'history': history_data
+    })
