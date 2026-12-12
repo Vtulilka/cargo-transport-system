@@ -1,0 +1,41 @@
+<div class="modal-overlay" id="order-created-modal">
+
+    <section class="modal-panel order-created-panel"
+             role="dialog"
+             aria-labelledby="order-created-title">
+
+        <a href="#order-create"
+           class="modal-close"
+           aria-label="Закрыть окно"></a>
+
+        <h2 id="order-created-title">
+            Заказ успешно оформлен!
+        </h2>
+
+        <div class="order-created-info">
+
+            <div class="modal-field">
+                <p>Номер заказа</p>
+
+                <div class="modal-value">
+                    {{ created_order_number|default:"—" }}
+                </div>
+            </div>
+
+            <div class="modal-field">
+                <p>Код доступа</p>
+
+                <div class="modal-value">
+                    {{ created_access_code|default:"—" }}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="order-created-actions">
+            {% include 'includes/button.html' with text='Скопировать данные' button_id='copy-order-data' only %}
+        </div>
+
+    </section>
+
+</div>

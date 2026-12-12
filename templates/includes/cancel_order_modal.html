@@ -1,0 +1,23 @@
+<div class="modal-overlay cancel-confirm-modal"
+     id="cancel-order-modal">
+
+    <section class="modal-panel cancel-confirm-panel"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="cancel-confirm-title">
+
+        <h2 id="cancel-confirm-title">
+            Вы уверены, что хотите отменить заказ?
+        </h2>
+
+        <div class="cancel-confirm-actions">
+
+            {% include 'includes/button.html' with text='Да' button_id='confirm-cancel-order' only %}
+
+            {% include 'includes/button.html' with text='Нет' href='#client-order' only %}
+
+        </div>
+
+    </section>
+
+</div>

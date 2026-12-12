@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Заказ №{{ order.order_number }}
+{% endblock %}
+
+{% block header_actions %}
+    {% include 'includes/dispatcher_logout_form.html' %}
+{% endblock %}
+
+{% block content %}
+
+<div class="order-detail-page" id="order-detail">
+
+    <a href="/orders/" class="back-link">← Назад</a>
+
+    <section class="order-detail-card">
+
+        <div class="order-detail-heading">
+            <span class="order-detail-number">
+                Заказ №{{ order.order_number }}
+            </span>
+
+            <div class="order-status-cell">
+
+            <div class="status-selector
+                {% if order.status.status_name == 'Принят' %}
+                    status-accepted
+                {% elif order.status.status_name == 'В обработке' %}
+                    status-processing
+                {% elif order.status.status_name == 'Запланирован' %}
+                    status-planned
+                {% elif order.status.status_name == 'Перевозится' %}
+                    status-moving
+                {% elif order.status.status_name == 'Завершен' %}
+                    status-finished
+                {% elif order.status.status_name == 'Отклонен' %}
+                    status-rejected
+                {% elif order.status.status_name == 'Отменен' %}
+                    status-cancelled
+                {% endif %}
+            ">
+
+                {% include 'includes/custom_select.html' with name='status' variant='status' placeholder='Статус' options=status_options selected_value=order.status.status_name selected_label=order.status.status_name only %}
+
+            </div>
+
+        </div>
+        </div>
+
+        <div class="order-detail-columns">
+
+            <div class="order-detail-column">
+                <p>{{ order.phone }}</p>
+                <p>{{ order.access_code }}</p>
+
+                {% for address in order.addresses.all %}
+                    <p>
+                        {{ address.get_address_type_display }}:
+                        {{ address.address_text }}
+                    </p>
+                {% endfor %}
+            </div>
+
+            <div class="order-detail-column">
+                <p>
+                    {{ order.transport_date|date:"d.m.Y, H:i" }}
+                    –
+                    {{ order.deadline|date:"H:i" }}
+                </p>
+
+                <p>
+                    {{ order.cargo.cargo_type.type_name }},
+                    {{ order.cargo.weight|floatformat:"-2" }} кг /
+                    {{ order.cargo.volume|floatformat:"-2" }} м³
+                </p>
+
+                <p>
+                    Стоимость:
+                    {% if order.price != None %}
+                        {{ order.price|floatformat:2 }} руб.
+                    {% else %}
+                        Рассчитывается
+                    {% endif %}
+                </p>
+
+                {% if order.comment %}
+                    <p>
+                        Комментарий:<br>
+                        {{ order.comment }}
+                    </p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="order-detail-actions">
+
+            {% if order.status.status_name == 'В обработке' %}
+
+                {% url 'dispatcher_order_detail' order.pk as detail_url %}
+
+                {% with plan_url=detail_url|add:'?show_plan=1#transport-plan-modal' %}
+                    {% include 'includes/button.html' with text='Сформировать план' href=plan_url only %}
+                {% endwith %}
+
+            {% endif %}
+
+            {% url 'dispatcher_order_history' order.pk as history_url %}
+
+            {% with history_page_url=history_url|add:'?format=html' %}
+                {% include 'includes/button.html' with text='История статусов' href=history_page_url only %}
+            {% endwith %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% if plan_search_done and not plan_options %}
+
+    {% include 'includes/transport_plan_failed_modal.html' %}
+
+{% else %}
+
+    {% include 'includes/transport_plan_modal.html' %}
+
+{% endif %}
+
+{% endblock %}

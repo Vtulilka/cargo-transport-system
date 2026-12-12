@@ -1,11 +1,11 @@
 from django.shortcuts import render
 from django.db.models import Q
 
-from .models import Order
+from .models import Order, CargoType, OrderStatus
 
 from django.http import JsonResponse
 from django.core.exceptions import ValidationError
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods, require_GET
 
 from .dispatcher_auth import (
     login_dispatcher,
@@ -18,6 +18,7 @@ from .services import (
     change_order_status,
     prepare_transport_plan,
     create_transport_plan,
+    find_suitable_resources
 )
 
 def home(request):
@@ -40,14 +41,41 @@ def orders_list(request):
             Q(order_number__icontains=query)
         )
 
+    # Статусы, доступные в списке ручного выбора
+    status_names = [
+        "Принят",
+        "В обработке",
+        "Перевозится",
+        "Завершен"
+    ]
+
+    # Получаем существующие статусы из PostgreSQL
+    existing_statuses = set(
+        OrderStatus.objects.filter(
+            status_name__in=status_names
+        ).values_list("status_name", flat=True)
+    )
+
+    # Формируем варианты в нужном порядке
+    status_options = [
+        {"value": name, "label": name}
+        for name in status_names
+        if name in existing_statuses
+    ]
+
     # Передаем данные в HTML-шаблон
     return render(request, 'orders_list.html', {
         'orders': orders,
         'query': query,
+        'status_options': status_options,
     })
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 def dispatcher_login(request):
+    # Отображаем страницу входа
+    if request.method == 'GET':
+        return render(request, 'dispatcher_login.html')
+
     login = request.POST.get('login', '')
     password = request.POST.get('password', '')
 
@@ -78,7 +106,7 @@ def dispatcher_logout(request):
     })
 
 @dispatcher_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def dispatcher_order_detail(request, order_id):
     try:
         order = open_dispatcher_order(order_id)
@@ -92,6 +120,51 @@ def dispatcher_order_detail(request, order_id):
             {'error': message},
             status=status_code
         )
+
+    # Для GET-запроса отображаем карточку заказа
+    if request.method == 'GET':
+
+        # По умолчанию поиск ресурсов не выполняется
+        plan_options = []
+
+        # Проверяем, запрошен ли просмотр вариантов
+        show_plan = (
+            request.GET.get('show_plan') == '1'
+            and order.status.status_name == 'В обработке'
+        )
+
+        # Получаем подходящие пары только по запросу
+        if show_plan:
+            plan_options = find_suitable_resources(order.pk)
+
+        # Статусы для ручного выбора диспетчером
+        status_names = [
+            "Принят",
+            "В обработке",
+            "Перевозится",
+            "Завершен"
+        ]
+
+        # Получаем существующие статусы из PostgreSQL
+        existing_statuses = set(
+            OrderStatus.objects.filter(
+                status_name__in=status_names
+            ).values_list("status_name", flat=True)
+        )
+
+        # Формируем варианты в заданном порядке
+        status_options = [
+            {"value": name, "label": name}
+            for name in status_names
+            if name in existing_statuses
+        ]
+
+        return render(request, 'order_detail.html', {
+            'order': order,
+            'plan_options': plan_options,
+            'plan_search_done': show_plan,
+            'status_options': status_options,
+        })
 
     # Получаем адреса заказа
     addresses = {
@@ -278,6 +351,13 @@ def dispatcher_order_history(request, order_id):
         'dispatcher'
     ).order_by('changed_at', 'pk')
 
+    # Отображаем HTML-страницу истории
+    if request.GET.get('format') == 'html':
+        return render(request, 'order_history.html', {
+            'order': order,
+            'history': history
+        })
+
     history_data = []
 
     for entry in history:
@@ -302,4 +382,26 @@ def dispatcher_order_history(request, order_id):
     return JsonResponse({
         'order_number': order.order_number,
         'history': history_data
+    })
+
+@require_GET
+def order_create_page(request):
+
+    # Варианты типа клиента
+    client_type_options = [
+        {'value': 'individual', 'label': 'Физическое лицо'},
+        {'value': 'legal', 'label': 'Юридическое лицо'},
+    ]
+
+    # Получаем типы груза из PostgreSQL
+    cargo_types = CargoType.objects.order_by('type_name')
+
+    cargo_type_options = [
+        {'value': cargo_type.pk, 'label': cargo_type.type_name}
+        for cargo_type in cargo_types
+    ]
+
+    return render(request, 'order_create.html', {
+        'client_type_options': client_type_options,
+        'cargo_type_options': cargo_type_options,
     })

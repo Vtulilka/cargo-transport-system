@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}
+История статусов — Гужевая повозка
+{% endblock %}
+
+{% block header_actions %}
+    {% include 'includes/dispatcher_logout_form.html' %}
+{% endblock %}
+
+{% block content %}
+
+<section class="history-section">
+
+    <a href="{% url 'dispatcher_order_detail' order.pk %}"
+       class="back-link">
+        ← Назад
+    </a>
+
+    <table class="orders-table history-table">
+
+        <thead>
+            <tr>
+                <th>Номер заказа</th>
+                <th>Время изменения</th>
+                <th>Пользователь</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for entry in history %}
+
+            <tr>
+                <td>
+                    Заказ №{{ order.order_number }}
+                </td>
+
+                <td>
+                    {{ entry.changed_at|date:"d.m.Y H:i" }}
+                </td>
+
+                <td>
+                    {% if entry.dispatcher_id %}
+                        {{ entry.dispatcher.login }}
+                    {% elif entry.status.status_name == 'Отклонен' %}
+                        Система
+                    {% elif entry.status.status_name == 'Отменен' %}
+                        Клиент
+                    {% else %}
+                        Не указан
+                    {% endif %}
+                </td>
+
+                <td>
+                    <span class="status-badge
+                        {% if entry.status.status_name == 'Принят' %}
+                            status-accepted
+                        {% elif entry.status.status_name == 'В обработке' %}
+                            status-processing
+                        {% elif entry.status.status_name == 'Запланирован' %}
+                            status-planned
+                        {% elif entry.status.status_name == 'Перевозится' %}
+                            status-moving
+                        {% elif entry.status.status_name == 'Завершен' %}
+                            status-finished
+                        {% elif entry.status.status_name == 'Отклонен' %}
+                            status-rejected
+                        {% elif entry.status.status_name == 'Отменен' %}
+                            status-cancelled
+                        {% endif %}
+                    ">
+                        {{ entry.status.status_name }}
+                    </span>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="4" class="empty-message">
+                    История изменений отсутствует
+                </td>
+            </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+
+</section>
+
+{% endblock %}

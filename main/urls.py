@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import TemplateView
 from . import views
 from .views import (
     orders_list,
@@ -48,5 +49,17 @@ urlpatterns = [
         'dispatcher/orders/<int:order_id>/history/',
         dispatcher_order_history,
         name='dispatcher_order_history'
+    ),
+    path(
+        'order/create/',
+        views.order_create_page,
+        name='order_create_page'
+    ),
+    path(
+        'preview/client-order/',
+        TemplateView.as_view(
+            template_name='client_order_detail.html'
+        ),
+        name='client_order_preview'
     ),
 ]

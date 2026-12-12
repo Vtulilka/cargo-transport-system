@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Оформление заказа — Гужевая повозка
+{% endblock %}
+
+{% block content %}
+
+<section class="order-create-page" id="order-create">
+
+    <div class="order-create-card">
+
+        <div class="order-create-columns">
+
+            <!-- Левый столбец -->
+            <div class="order-create-column">
+
+                {% include 'includes/custom_select.html' with name='client_type' placeholder='Тип клиента' options=client_type_options placeholder_target='id_client_name' %}
+
+                <input type="text"
+                       type="text"
+                       id="id_client_name"
+                       name="client_name"
+                       class="order-create-field"
+                       placeholder="ФИО"
+                       aria-label="ФИО или название организации">
+
+                <input type="tel"
+                       class="order-create-field"
+                       placeholder="Номер телефона"
+                       aria-label="Номер телефона">
+
+                <input type="text"
+                       class="order-create-field"
+                       placeholder="Адрес отправления"
+                       aria-label="Адрес отправления">
+
+                <input type="text"
+                       class="order-create-field"
+                       placeholder="Адрес назначения"
+                       aria-label="Адрес назначения">
+
+                <input type="text"
+                       class="order-create-field"
+                       placeholder="Дата перевозки"
+                       aria-label="Дата перевозки">
+
+                <div class="transport-time-wrapper">
+
+                    <input type="text"
+                           class="order-create-field"
+                           placeholder="Время перевозки"
+                           aria-label="Время перевозки"
+                           aria-describedby="transport-time-hint"
+                    >
+
+                    <span class="transport-time-tooltip"
+                          id="transport-time-hint"
+                          role="tooltip"
+                    >
+                        Срок выполнения перевозки — до 7 часов
+                        с указанного времени начала.
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- Правый столбец -->
+            <div class="order-create-column">
+
+                {% include 'includes/custom_select.html' with name='cargo_type' placeholder='Тип груза' options=cargo_type_options %}
+
+                <input type="text"
+                       class="order-create-field"
+                       placeholder="Масса груза, кг"
+                       aria-label="Масса груза">
+
+                <input type="text"
+                       class="order-create-field"
+                       placeholder="Объём груза, м³"
+                       aria-label="Объём груза">
+
+                <input type="text"
+                       class="order-create-field"
+                       placeholder="Расстояние, км"
+                       aria-label="Расстояние перевозки">
+
+                <textarea class="order-create-field order-comment"
+                          placeholder="Комментарий"
+                          aria-label="Комментарий"></textarea>
+
+            </div>
+
+        </div>
+
+        {% include 'includes/button.html' with text='Оформить перевозку' only %}
+
+    </div>
+
+</section>
+
+{% include 'includes/order_created_modal.html' %}
+
+{% endblock %}

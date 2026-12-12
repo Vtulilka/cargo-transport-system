@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Отслеживание заказа — Гужевая повозка
+{% endblock %}
+
+{% block content %}
+
+<section class="client-order-page" id="client-order">
+
+    <h2 class="client-order-number">
+        Заказ №{{ order.order_number|default:"—" }}
+    </h2>
+
+    <div class="client-order-card">
+
+        <span class="status-badge
+            {% if order.status.status_name == 'Принят' %}
+                status-accepted
+            {% elif order.status.status_name == 'В обработке' %}
+                status-processing
+            {% elif order.status.status_name == 'Запланирован' %}
+                status-planned
+            {% elif order.status.status_name == 'Перевозится' %}
+                status-moving
+            {% elif order.status.status_name == 'Завершен' %}
+                status-finished
+            {% elif order.status.status_name == 'Отклонен' %}
+                status-rejected
+            {% elif order.status.status_name == 'Отменен' %}
+                status-cancelled
+            {% else %}
+                status-unknown
+            {% endif %}
+        ">
+            {{ order.status.status_name|default:"—" }}
+        </span>
+
+        <h3 class="client-order-heading">
+            Информация о перевозке
+        </h3>
+
+        <div class="client-order-details">
+
+            <span>Откуда:</span>
+            <span>{{ origin|default:"—" }}</span>
+
+            <span>Куда:</span>
+            <span>{{ destination|default:"—" }}</span>
+
+            <span>Дата и время:</span>
+            <span>
+                {{ order.transport_date|date:"d.m.Y, H:i"|default:"—" }}
+            </span>
+
+            <span>Тип груза:</span>
+            <span>
+                {{ order.cargo.cargo_type.type_name|default:"—" }}
+            </span>
+
+            <span>Масса / объём:</span>
+            <span>
+                {% if order.cargo %}
+                    {{ order.cargo.weight|floatformat:"-2" }} кг /
+                    {{ order.cargo.volume|floatformat:"-2" }} м³
+                {% else %}
+                    —
+                {% endif %}
+            </span>
+
+        </div>
+
+        <div class="client-order-extra">
+
+            <div class="client-order-details">
+                <span>Стоимость:</span>
+                <span>
+                    {% if order.price != None %}
+                        {{ order.price|floatformat:2 }} руб.
+                    {% else %}
+                        Рассчитывается
+                    {% endif %}
+                </span>
+            </div>
+
+            <p class="client-order-comment">
+                Комментарий:<br>
+                {{ order.comment|default:"—" }}
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="client-order-actions">
+        {% include 'includes/button.html' with text='Отменить заказ' href='#cancel-order-modal' button_id='cancel-order-button' only %}
+    </div>
+
+</section>
+
+{% include 'includes/cancel_order_modal.html' %}
+
+{% endblock %}

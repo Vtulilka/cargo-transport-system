@@ -1,0 +1,17 @@
+{% if href %}
+
+    <a href="{{ href }}"
+       class="app-button{% if size == 'small' %} app-button--small{% endif %}"
+       {% if button_id %}id="{{ button_id }}"{% endif %}>
+        {{ text }}
+    </a>
+
+{% else %}
+
+    <button type="{{ button_type|default:'button' }}"
+            class="app-button{% if size == 'small' %} app-button--small{% endif %}"
+            {% if button_id %}id="{{ button_id }}"{% endif %}>
+        {{ text }}
+    </button>
+
+{% endif %}

@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>{% block title %}Гужевая повозка{% endblock %}</title>
+
+        <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap"
+              rel="stylesheet">
+
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        <link rel="stylesheet" href="{% static 'css/custom-select.css' %}">
+        <link rel="stylesheet" href="{% static 'css/buttons.css' %}">
+        <link rel="stylesheet" href="{% static 'css/plan-failed.css' %}">
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        
+        <header class="site-header">
+            <div class="site-logo">
+                <div class="logo-text">
+                    <h1>ГУЖЕВАЯ ПОВОЗКА</h1>
+                    <p>грузоперевозки для населения</p>
+                </div>
+
+                <img
+                    src="{% static 'img/horse_cart_logo.png' %}"
+                    alt="Лошадь с повозкой"
+                    class="logo-image"
+                >
+            </div>
+
+            {% block header_actions %}
+            {% endblock %}
+
+        </header>
+
+        <main class="page-content">
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        <script src="{% static 'js/custom-select.js' %}"></script>
+
+        <script src="{% static 'js/dispatcher-logout.js' %}"></script>
+
+    </body>
+</html>

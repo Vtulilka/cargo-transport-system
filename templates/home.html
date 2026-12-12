@@ -1,17 +1,22 @@
-{% load static %}
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="ru">
-    <head>
-        <meta charset="UTF-8">
-        <title>Гужевая повозка</title>
-    </head>
-    <body>
-        <h1>Привет, мир!</h1>
-        <p>Добро пожаловать на сайт транспортной компании "Гужевая повозка"</p>
+{% block title %}
+Главная — Гужевая повозка
+{% endblock %}
 
-        <img src="{% static 'img/truck.jpg' %}"
-             alt="Грузовой автомобиль"
-             width="500">
-    </body>
-</html>
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+
+{% url 'order_create_page' as create_order_url %}
+
+<div class="home-actions">
+
+    {% include 'includes/button.html' with text='Оформить перевозку' href=create_order_url only %}
+    {% include 'includes/button.html' with text='Отследить заказ' href='#track-order-modal' only %}
+
+</div>
+
+{% include 'includes/track_order_modal.html' %}
+
+{% endblock %}

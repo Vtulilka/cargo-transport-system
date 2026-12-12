@@ -1,0 +1,56 @@
+<div class="custom-select
+    {% if variant == 'status' %}
+        custom-select--status
+    {% else %}
+        custom-select--field
+    {% endif %}"
+    {% if placeholder_target %}
+        data-placeholder-target="{{ placeholder_target }}"
+    {% endif %}>
+
+    <!-- Выбранное значение -->
+    <input
+        type="hidden"
+        name="{{ name }}"
+        class="custom-select-value"
+        value="{{ selected_value|default:'' }}"
+    >
+
+    <!-- Закрытый список -->
+    <button
+        type="button"
+        class="custom-select-trigger"
+        aria-expanded="false"
+    >
+        <span class="custom-select-label">
+            {{ selected_label|default:placeholder }}
+        </span>
+
+        <span class="custom-select-arrow"
+              aria-hidden="true"></span>
+    </button>
+
+    <!-- Выпадающие варианты -->
+    <div class="custom-select-dropdown">
+
+        {% for option in options %}
+
+            <button
+                type="button"
+                class="custom-select-option"
+                data-value="{{ option.value }}"
+            >
+                {{ option.label }}
+            </button>
+
+        {% empty %}
+
+            <span class="custom-select-empty">
+                Нет доступных вариантов
+            </span>
+
+        {% endfor %}
+
+    </div>
+
+</div>

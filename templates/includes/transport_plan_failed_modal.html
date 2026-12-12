@@ -1,0 +1,40 @@
+{% load static %}
+
+<div class="modal-overlay" id="transport-plan-modal">
+
+    <section class="modal-panel plan-failed-panel"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="plan-failed-title">
+
+        <a href="#order-detail"
+           class="modal-close"
+           aria-label="Закрыть окно"></a>
+
+        <div class="plan-failed-heading">
+
+            <img
+                src="{% static 'img/plan_failed_icon.png' %}"
+                alt=""
+                class="plan-failed-icon-image"
+            >
+
+            <h2 id="plan-failed-title">
+                Не удалось сформировать план
+            </h2>
+
+        </div>
+
+        <p class="plan-failed-description">
+            Для выполнения заказа в установленный
+            семичасовой срок не найдено подходящих
+            свободных водителей и автомобилей.
+        </p>
+
+        <p class="plan-failed-result">
+            Заказ будет отклонён
+        </p>
+
+    </section>
+
+</div>

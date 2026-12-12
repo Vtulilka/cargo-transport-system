@@ -1,0 +1,190 @@
+/* Универсальный компонент кнопки */
+
+.app-button,
+.app-button:link,
+.app-button:visited {
+    box-sizing: border-box;
+    appearance: none;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 240px;
+    min-height: 54px;
+    padding: 12px 22px;
+
+    border: none;
+    border-radius: 28px;
+
+    background-color: #EFEFEF;
+    color: #3E80D0;
+
+    font-family: 'Merriweather', Georgia, serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+
+    box-shadow: 5px 6px 4px 0 rgba(0, 0, 0, 0.25);
+
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
+}
+
+/* Наведение */
+
+.app-button:hover,
+.app-button:focus-visible {
+    background-color: #3E80D0;
+    color: #EFEFEF;
+    text-decoration: none;
+}
+
+/* Компактный вариант */
+
+.app-button--small,
+.app-button--small:link,
+.app-button--small:visited {
+    width: auto;
+    min-width: 150px;
+    min-height: 40px;
+    padding: 9px 18px;
+
+    font-size: 13px;
+}
+
+/* Главная страница */
+
+.home-actions .app-button {
+    width: clamp(220px, 16vw, 290px);
+}
+
+/* Адаптация */
+
+@media (max-width: 600px) {
+    .app-button {
+        max-width: 100%;
+        font-size: 14px;
+    }
+}
+
+/* Кнопка входа диспетчера */
+
+.login-card .app-button {
+    width: min(100%, 380px);
+    min-height: 55px;
+}
+
+/* Кнопка оформления заказа */
+
+.order-create-card .app-button {
+    width: 260px;
+    min-height: 52px;
+    max-width: 100%;
+    margin-top: 40px;
+}
+
+@media (max-width: 650px) {
+    .order-create-card .app-button {
+        width: 100%;
+    }
+}
+
+/* Кнопка копирования данных заказа */
+
+.order-created-panel .app-button {
+    width: min(100%, 300px);
+    margin-top: 55px;
+}
+.order-created-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 55px;
+}
+
+.order-created-actions .app-button {
+    margin-top: 0;
+}
+
+/* Кнопка отмены заказа */
+
+.client-order-actions .app-button {
+    width: 250px;
+    min-height: 54px;
+    font-size: 16px;
+}
+
+/* Кнопка выбора варианта перевозки */
+
+.transport-plan-option-actions .app-button {
+    width: 100%;
+    max-width: none;
+    min-height: 45px;
+    font-size: 14px;
+}
+
+/* Кнопки карточки заказа диспетчера */
+
+.order-detail-actions .app-button,
+.order-detail-actions .app-button:link,
+.order-detail-actions .app-button:visited {
+    box-sizing: border-box;
+    width: 300px;
+    max-width: 100%;
+    min-height: 60px;
+}
+
+/* Кнопка выхода диспетчера */
+
+.site-header {
+    position: relative;
+}
+
+.header-logout-form {
+    position: absolute;
+    top: 50%;
+    right: 6%;
+    transform: translateY(-50%);
+}
+
+.header-logout-form .app-button {
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 12px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    color: #AAAAAA;
+    font-size: 15px;
+
+    transition: color 0.2s ease;
+}
+
+.header-logout-form .app-button:hover,
+.header-logout-form .app-button:focus-visible {
+    background: transparent;
+    color: #777777;
+}
+
+/* Для небольших экранов */
+
+@media (max-width: 700px) {
+    .header-logout-form {
+        top: 12px;
+        right: 12px;
+        transform: none;
+    }
+
+    .header-logout-form .app-button {
+        font-size: 13px;
+    }
+}

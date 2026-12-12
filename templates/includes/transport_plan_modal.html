@@ -1,0 +1,81 @@
+<div class="modal-overlay" id="transport-plan-modal">
+
+    <section class="modal-panel transport-plan-panel"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="transport-plan-title">
+
+        <a href="#order-detail"
+           class="modal-close"
+           aria-label="Закрыть окно"></a>
+
+        <h2 id="transport-plan-title">
+            Формирование плана перевозки
+            №{{ order.order_number }}
+        </h2>
+
+        <p class="transport-plan-subtitle">
+            Подходящие варианты для выполнения заказа
+        </p>
+
+        <div class="transport-plan-options">
+
+            {% for driver, vehicle in plan_options %}
+
+                <div class="transport-plan-option">
+
+                    <h3>
+                        Вариант {{ forloop.counter }}
+                    </h3>
+
+                    <div class="transport-plan-details">
+
+                        <span>Водитель</span>
+                        <span>{{ driver.full_name }}</span>
+
+                        <span>Категории прав</span>
+                        <span>
+                            {% for category in driver.license_categories.all %}
+                                {{ category.category_name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </span>
+
+                        <span>Автомобиль</span>
+                        <span>{{ vehicle.model }}</span>
+
+                        <span>Грузоподъёмность</span>
+                        <span>
+                            {{ vehicle.load_capacity|floatformat:"-2" }} кг
+                        </span>
+
+                        <span>Вместимость</span>
+                        <span>
+                            {{ vehicle.volume_capacity|floatformat:"-2" }} м³
+                        </span>
+
+                    </div>
+
+                    <div class="transport-plan-option-actions">
+                        {% include 'includes/button.html' with text='Выбрать вариант' only %}
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p class="transport-plan-empty">
+                    {% if plan_search_done %}
+                        Подходящие водители и автомобили не найдены.
+                    {% else %}
+                        Варианты будут отображены после
+                        выполнения поиска подходящих ресурсов.
+                    {% endif %}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
