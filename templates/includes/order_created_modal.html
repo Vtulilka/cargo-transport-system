@@ -17,7 +17,7 @@
             <div class="modal-field">
                 <p>Номер заказа</p>
 
-                <div class="modal-value">
+                <div class="modal-value" id="created-order-number">
                     {{ created_order_number|default:"—" }}
                 </div>
             </div>
@@ -25,7 +25,7 @@
             <div class="modal-field">
                 <p>Код доступа</p>
 
-                <div class="modal-value">
+                <div class="modal-value" id="created-access-code">
                     {{ created_access_code|default:"—" }}
                 </div>
             </div>
@@ -33,7 +33,7 @@
         </div>
 
         <div class="order-created-actions">
-            {% include 'includes/button.html' with text='Скопировать данные' button_id='copy-order-data' only %}
+            {% include 'includes/button.html' with text='Скопировать данные' button_type='button' button_id='copy-order-data' only %}
         </div>
 
     </section>

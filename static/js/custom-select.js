@@ -73,6 +73,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 const value = option.dataset.value;
                 const text = option.textContent.trim();
 
+                // Запоминаем предыдущее значение
+                const previousValue = hiddenInput.value;
+                const previousLabel = label.textContent.trim();
+
                 // Сохраняем выбранное значение
                 hiddenInput.value = value;
 
@@ -86,6 +90,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 closeSelect(select);
                 trigger.focus();
+
+                // Сообщаем другим скриптам об изменении значения
+                select.dispatchEvent(new CustomEvent("custom-select:change", {
+                    bubbles: true,
+                    detail: {
+                        value: value,
+                        previousValue: previousValue,
+                        previousLabel: previousLabel
+                    }
+                }));
             });
 
         });

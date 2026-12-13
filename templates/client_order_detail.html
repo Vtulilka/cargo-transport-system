@@ -92,12 +92,30 @@
 
     </div>
 
-    <div class="client-order-actions">
-        {% include 'includes/button.html' with text='Отменить заказ' href='#cancel-order-modal' button_id='cancel-order-button' only %}
-    </div>
+    {% if cancel_success %}
+        <div class="client-order-message client-order-message--success"
+             role="status">
+            Заказ успешно отменён.
+        </div>
+    {% endif %}
+
+    {% if cancel_error %}
+        <div class="client-order-message client-order-message--error"
+             role="alert">
+            Не удалось отменить заказ: {{ cancel_error }}
+        </div>
+    {% endif %}
+
+    {% if can_cancel %}
+        <div class="client-order-actions">
+            {% include 'includes/button.html' with text='Отменить заказ' href='#cancel-order-modal' button_id='cancel-order-button' only %}
+        </div>
+    {% endif %}
 
 </section>
 
-{% include 'includes/cancel_order_modal.html' %}
+{% if can_cancel %}
+    {% include 'includes/cancel_order_modal.html' %}
+{% endif %}
 
 {% endblock %}

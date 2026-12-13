@@ -10,7 +10,13 @@
 
 <div class="login-page">
 
-    <div class="login-card">
+    <form method="post"
+          action="{% url 'dispatcher_login' %}"
+          class="login-card"
+          id="dispatcher-login-form"
+          data-redirect-url="{% url 'orders_list' %}">
+
+        {% csrf_token %}
 
         <input
             type="text"
@@ -18,7 +24,8 @@
             class="login-input"
             placeholder="Логин"
             aria-label="Логин"
-            autocomplete="off"
+            autocomplete="username"
+            required
         >
 
         <input
@@ -27,12 +34,18 @@
             class="login-input"
             placeholder="Пароль"
             aria-label="Пароль"
-            autocomplete="off"
+            autocomplete="current-password"
+            required
         >
 
-        {% include 'includes/button.html' with text='Войти' only %}
+        <p class="login-error"
+           id="dispatcher-login-error"
+           role="alert"
+           hidden></p>
 
-    </div>
+        {% include 'includes/button.html' with text='Войти' button_type='submit' only %}
+
+    </form>
 
 </div>
 

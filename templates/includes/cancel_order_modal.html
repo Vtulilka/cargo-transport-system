@@ -10,13 +10,17 @@
             Вы уверены, что хотите отменить заказ?
         </h2>
 
-        <div class="cancel-confirm-actions">
+        <form method="post"
+              action="{% url 'client_cancel_order' order.pk %}"
+              class="cancel-confirm-actions">
 
-            {% include 'includes/button.html' with text='Да' button_id='confirm-cancel-order' only %}
+            {% csrf_token %}
+
+            {% include 'includes/button.html' with text='Да' button_type='submit' button_id='confirm-cancel-order' only %}
 
             {% include 'includes/button.html' with text='Нет' href='#client-order' only %}
 
-        </div>
+        </form>
 
     </section>
 

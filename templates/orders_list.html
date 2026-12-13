@@ -10,7 +10,7 @@
 
 {% block content %}
 
-<section class="orders-section">
+<section class="orders-section" data-csrf-token="{{ csrf_token }}">
 
     <table class="orders-table">
         <thead>
@@ -59,7 +59,7 @@
                         {% elif order.status.status_name == 'Отменен' %}
                             status-cancelled
                         {% endif %}
-                    ">
+                    " data-status-url="{% url 'dispatcher_change_order_status' order.pk %}">
 
                         {% include 'includes/custom_select.html' with name='status' variant='status' placeholder='Статус' options=status_options selected_value=order.status.status_name selected_label=order.status.status_name only %}
 

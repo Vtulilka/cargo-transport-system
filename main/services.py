@@ -8,6 +8,7 @@ from django.utils import timezone
 from .models import (
     Order,
     OrderStatus,
+    OrderStatusHistory,
     Address,
     Cargo,
     CargoType,
@@ -140,6 +141,12 @@ def create_order(
     # Получаем номер и код доступа,
     # сформированные триггером PostgreSQL
     order.refresh_from_db()
+
+    # Фиксируем первоначальный статус в истории
+    OrderStatusHistory.objects.create(
+        order=order,
+        status=status
+    )
 
     return order
 

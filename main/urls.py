@@ -1,5 +1,4 @@
 from django.urls import path
-from django.views.generic import TemplateView
 from . import views
 from .views import (
     orders_list,
@@ -56,10 +55,18 @@ urlpatterns = [
         name='order_create_page'
     ),
     path(
-        'preview/client-order/',
-        TemplateView.as_view(
-            template_name='client_order_detail.html'
-        ),
-        name='client_order_preview'
+        'order/track/',
+        views.track_order,
+        name='track_order'
+    ),
+    path(
+        'order/<int:order_id>/',
+        views.client_order_detail,
+        name='client_order_detail'
+    ),
+    path(
+        'order/<int:order_id>/cancel/',
+        views.client_cancel_order,
+        name='client_cancel_order'
     ),
 ]

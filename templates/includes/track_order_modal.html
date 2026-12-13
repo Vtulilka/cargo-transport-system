@@ -13,32 +13,53 @@
             Отследить статус перевозки
         </h2>
 
-        <div class="track-order-fields">
+        <form method="post" action="{% url 'track_order' %}">
 
-            <input
-                type="text"
-                name="order_number"
-                class="track-order-input"
-                placeholder="Номер заказа"
-                aria-label="Номер заказа"
-                autocomplete="off"
-            >
+            {% csrf_token %}
 
-            <input
-                type="text"
-                name="access_code"
-                class="track-order-input"
-                placeholder="Уникальный код"
-                aria-label="Уникальный код"
-                autocomplete="off"
-            >
+            {% if track_order_error %}
+                <div class="track-order-error" role="alert">
+                    {{ track_order_error }}
+                </div>
+            {% endif %}
 
-        </div>
+            <div class="track-order-fields">
 
-        <div class="track-order-actions">
-            {% include 'includes/button.html' with text='Отследить заказ' only %}
-        </div>
+                <input
+                    type="text"
+                    name="order_number"
+                    class="track-order-input"
+                    placeholder="Номер заказа"
+                    aria-label="Номер заказа"
+                    value="{{ track_order_number|default:'' }}"
+                    autocomplete="off"
+                    required
+                >
+
+                <input
+                    type="text"
+                    name="access_code"
+                    class="track-order-input"
+                    placeholder="Уникальный код"
+                    aria-label="Уникальный код"
+                    autocomplete="off"
+                    required
+                >
+
+            </div>
+
+            <div class="track-order-actions">
+                {% include 'includes/button.html' with text='Отследить заказ' button_type='submit' only %}
+            </div>
+
+        </form>
 
     </section>
 
 </div>
+
+{% if track_order_error %}
+    <script>
+        window.location.hash = "track-order-modal";
+    </script>
+{% endif %}

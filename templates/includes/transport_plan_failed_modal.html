@@ -32,7 +32,11 @@
         </p>
 
         <p class="plan-failed-result">
-            Заказ будет отклонён
+            {% if plan_failed %}
+                Заказ отклонён
+            {% else %}
+                Заказ будет отклонён
+            {% endif %}
         </p>
 
     </section>

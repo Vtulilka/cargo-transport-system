@@ -8,58 +8,94 @@
 
 <section class="order-create-page" id="order-create">
 
-    <div class="order-create-card">
+    <form method="post" class="order-create-card">
+
+       {% csrf_token %}
+
+       {% if form.errors %}
+
+       <div class="order-create-errors" role="alert">
+
+              <p>Не удалось оформить заказ. Проверь введённые данные:</p>
+
+              {% for field in form %}
+                     {% for error in field.errors %}
+                            <p>{{ field.label }}: {{ error }}</p>
+                     {% endfor %}
+              {% endfor %}
+
+              {% for error in form.non_field_errors %}
+                     <p>{{ error }}</p>
+              {% endfor %}
+
+       </div>
+
+       {% endif %}
 
         <div class="order-create-columns">
 
             <!-- Левый столбец -->
             <div class="order-create-column">
 
-                {% include 'includes/custom_select.html' with name='client_type' placeholder='Тип клиента' options=client_type_options placeholder_target='id_client_name' %}
+                {% include 'includes/custom_select.html' with name='client_type' placeholder='Тип клиента' options=client_type_options placeholder_target='id_client_name' selected_value=selected_client_type selected_label=selected_client_type_label %}
 
                 <input type="text"
-                       type="text"
                        id="id_client_name"
                        name="client_name"
                        class="order-create-field"
                        placeholder="ФИО"
-                       aria-label="ФИО или название организации">
+                       aria-label="ФИО или название организации"
+                       value="{{ form.client_name.value|default_if_none:'' }}"
+                       required>
 
                 <input type="tel"
+                       name="phone"
                        class="order-create-field"
                        placeholder="Номер телефона"
-                       aria-label="Номер телефона">
+                       aria-label="Номер телефона"
+                       value="{{ form.phone.value|default_if_none:'' }}"
+                       required>
 
                 <input type="text"
+                       name="origin"
                        class="order-create-field"
                        placeholder="Адрес отправления"
-                       aria-label="Адрес отправления">
+                       aria-label="Адрес отправления"
+                       value="{{ form.origin.value|default_if_none:'' }}"
+                       required>
 
                 <input type="text"
+                       name="destination"
                        class="order-create-field"
                        placeholder="Адрес назначения"
-                       aria-label="Адрес назначения">
+                       aria-label="Адрес назначения"
+                       value="{{ form.destination.value|default_if_none:'' }}"
+                       required>
 
-                <input type="text"
+                <input type="date"
+                       name="transport_date"
                        class="order-create-field"
-                       placeholder="Дата перевозки"
-                       aria-label="Дата перевозки">
+                       aria-label="Дата перевозки"
+                       value="{{ form.transport_date.value|default_if_none:'' }}"
+                       required>
 
                 <div class="transport-time-wrapper">
 
-                    <input type="text"
+                    <input type="time"
+                           name="transport_time"
                            class="order-create-field"
-                           placeholder="Время перевозки"
                            aria-label="Время перевозки"
                            aria-describedby="transport-time-hint"
-                    >
+                           value="{{ form.transport_time.value|default_if_none:'' }}"
+                           required>
 
                     <span class="transport-time-tooltip"
                           id="transport-time-hint"
-                          role="tooltip"
-                    >
+                          role="tooltip">
+
                         Срок выполнения перевозки — до 7 часов
                         с указанного времени начала.
+
                     </span>
 
                 </div>
@@ -69,37 +105,58 @@
             <!-- Правый столбец -->
             <div class="order-create-column">
 
-                {% include 'includes/custom_select.html' with name='cargo_type' placeholder='Тип груза' options=cargo_type_options %}
+                {% include 'includes/custom_select.html' with name='cargo_type' placeholder='Тип груза' options=cargo_type_options selected_value=selected_cargo_type selected_label=selected_cargo_type_label %}
 
                 <input type="text"
+                       name="weight"
+                       inputmode="decimal"
                        class="order-create-field"
                        placeholder="Масса груза, кг"
-                       aria-label="Масса груза">
+                       aria-label="Масса груза"
+                       value="{{ form.weight.value|default_if_none:'' }}"
+                       required>
 
                 <input type="text"
+                       name="volume"
+                       inputmode="decimal"
                        class="order-create-field"
                        placeholder="Объём груза, м³"
-                       aria-label="Объём груза">
+                       aria-label="Объём груза"
+                       value="{{ form.volume.value|default_if_none:'' }}"
+                       required>
 
                 <input type="text"
+                       name="distance"
+                       inputmode="decimal"
                        class="order-create-field"
                        placeholder="Расстояние, км"
-                       aria-label="Расстояние перевозки">
+                       aria-label="Расстояние перевозки"
+                       value="{{ form.distance.value|default_if_none:'' }}"
+                       required>
 
-                <textarea class="order-create-field order-comment"
+                <textarea name="comment"
+                          class="order-create-field order-comment"
                           placeholder="Комментарий"
-                          aria-label="Комментарий"></textarea>
+                          aria-label="Комментарий">{{ form.comment.value|default_if_none:'' }}</textarea>
 
             </div>
 
         </div>
 
-        {% include 'includes/button.html' with text='Оформить перевозку' only %}
+        {% include 'includes/button.html' with text='Оформить перевозку' button_type='submit' only %}
 
-    </div>
+    </form>
 
 </section>
 
-{% include 'includes/order_created_modal.html' %}
+{% if created_order_number and created_access_code %}
+
+    {% include 'includes/order_created_modal.html' %}
+
+    <script>
+        window.location.hash = "order-created-modal";
+    </script>
+
+{% endif %}
 
 {% endblock %}

@@ -18,6 +18,11 @@
             Подходящие варианты для выполнения заказа
         </p>
 
+        <p class="transport-plan-error"
+           id="transport-plan-error"
+           role="alert"
+           hidden></p>
+
         <div class="transport-plan-options">
 
             {% for driver, vehicle in plan_options %}
@@ -55,9 +60,24 @@
 
                     </div>
 
-                    <div class="transport-plan-option-actions">
-                        {% include 'includes/button.html' with text='Выбрать вариант' only %}
-                    </div>
+                    <form method="post"
+                          action="{% url 'dispatcher_create_transport_plan' order.pk %}"
+                          class="transport-plan-option-actions js-transport-plan-form"
+                          data-success-url="{% url 'dispatcher_order_detail' order.pk %}">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="driver_id"
+                               value="{{ driver.pk }}">
+
+                        <input type="hidden"
+                               name="vehicle_id"
+                               value="{{ vehicle.pk }}">
+
+                        {% include 'includes/button.html' with text='Выбрать вариант' button_type='submit' only %}
+
+                    </form>
 
                 </div>
 

@@ -10,7 +10,9 @@
 
 {% block content %}
 
-<div class="order-detail-page" id="order-detail">
+<div class="order-detail-page"
+     id="order-detail"
+     data-csrf-token="{{ csrf_token }}">
 
     <a href="/orders/" class="back-link">← Назад</a>
 
@@ -39,7 +41,7 @@
                 {% elif order.status.status_name == 'Отменен' %}
                     status-cancelled
                 {% endif %}
-            ">
+            " data-status-url="{% url 'dispatcher_change_order_status' order.pk %}">
 
                 {% include 'includes/custom_select.html' with name='status' variant='status' placeholder='Статус' options=status_options selected_value=order.status.status_name selected_label=order.status.status_name only %}
 
@@ -94,14 +96,16 @@
 
         </div>
 
-        <div class="order-detail-actions">
+        <div class="order-detail-actions"
+             data-prepare-url="{% url 'dispatcher_prepare_transport_plan' order.pk %}"
+             data-failed-url="{% url 'dispatcher_order_detail' order.pk %}?plan_failed=1#transport-plan-modal">
 
             {% if order.status.status_name == 'В обработке' %}
 
                 {% url 'dispatcher_order_detail' order.pk as detail_url %}
 
                 {% with plan_url=detail_url|add:'?show_plan=1#transport-plan-modal' %}
-                    {% include 'includes/button.html' with text='Сформировать план' href=plan_url only %}
+                    {% include 'includes/button.html' with text='Сформировать план' href=plan_url button_id='prepare-plan-button' only %}
                 {% endwith %}
 
             {% endif %}

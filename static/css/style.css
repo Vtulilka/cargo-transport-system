@@ -1231,3 +1231,395 @@ a.back-link:visited:hover,
 a.back-link:focus-visible {
     color: #777777;
 }
+
+/* Ошибки при оформлении заказа */
+
+.order-create-errors {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+    padding: 12px 18px;
+
+    background-color: #FCEAEA;
+    border-radius: 12px;
+
+    color: #A33333;
+    font-size: 14px;
+}
+
+.order-create-errors p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.order-create-errors p + p {
+    margin-top: 6px;
+}
+
+/* Модальное окно успешного оформления заказа */
+
+#order-created-modal.modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.4);
+
+    z-index: 1000;
+}
+
+/* Показываем окно при переходе к его идентификатору */
+
+#order-created-modal.modal-overlay:target {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Белая карточка поверх страницы */
+
+#order-created-modal .order-created-panel {
+    position: relative;
+    inset: auto;
+
+    flex: 0 1 560px;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+
+    height: auto;
+    min-height: 0;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 40px 32px;
+
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Крестик закрытия */
+
+#order-created-modal .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+}
+
+@media (max-width: 600px) {
+    #order-created-modal .order-created-panel {
+        padding: 36px 20px;
+    }
+}
+
+/* Ошибка отслеживания заказа */
+
+.track-order-error {
+    width: 100%;
+    box-sizing: border-box;
+
+    margin-bottom: 20px;
+    padding: 12px 18px;
+
+    background-color: #FCEAEA;
+    border-radius: 12px;
+
+    color: #A33333;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Модальное окно отслеживания заказа */
+
+#track-order-modal.modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.4);
+
+    z-index: 1000;
+}
+
+/* Открытие модального окна */
+
+#track-order-modal.modal-overlay:target {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Белая карточка модального окна */
+
+#track-order-modal .track-order-panel {
+    position: relative;
+    inset: auto;
+
+    flex: 0 1 560px;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+
+    height: auto;
+    min-height: 0;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 40px 32px;
+
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Кнопка закрытия */
+
+#track-order-modal .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+}
+
+/* Адаптация для небольших экранов */
+
+@media (max-width: 600px) {
+    #track-order-modal .track-order-panel {
+        padding: 36px 20px;
+    }
+}
+
+/* Модальное окно подтверждения отмены заказа */
+
+#cancel-order-modal.modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.4);
+
+    z-index: 1000;
+}
+
+/* Открытие окна */
+
+#cancel-order-modal.modal-overlay:target {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Белая карточка модального окна */
+
+#cancel-order-modal .cancel-confirm-panel {
+    position: relative;
+    inset: auto;
+
+    flex: 0 1 560px;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+
+    height: auto;
+    min-height: 0;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 40px 32px;
+
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 600px) {
+    #cancel-order-modal .cancel-confirm-panel {
+        padding: 36px 20px;
+    }
+}
+
+/* Заголовок окна подтверждения отмены */
+
+#cancel-order-modal .cancel-confirm-panel h2 {
+    font-size: 24px;
+    line-height: 1.4;
+    font-weight: 400;
+}
+
+/* Результат отмены заказа */
+
+.client-order-message {
+    max-width: 470px;
+    box-sizing: border-box;
+    margin: 20px auto;
+    padding: 14px 20px;
+
+    border-radius: 12px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.client-order-message--success {
+    background-color: #E5F5EA;
+    color: #267A45;
+}
+
+.client-order-message--error {
+    background-color: #FCEAEA;
+    color: #A33333;
+}
+
+/* Ошибка входа диспетчера */
+
+.login-error {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 15px;
+
+    background-color: #FCEAEA;
+    border-radius: 12px;
+
+    color: #A33333;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Модальное окно формирования плана перевозки */
+
+#transport-plan-modal.modal-overlay {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.4);
+
+    z-index: 1000;
+}
+
+/* Открытие модального окна */
+
+#transport-plan-modal.modal-overlay:target {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Белая карточка модального окна */
+
+#transport-plan-modal .modal-panel {
+    position: relative;
+    inset: auto;
+
+    flex: 0 1 820px;
+    width: 100%;
+    max-width: 820px;
+    min-width: 0;
+
+    height: auto;
+    min-height: 0;
+    max-height: calc(100vh - 48px);
+
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 40px 32px;
+
+    background: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Крестик закрытия */
+
+#transport-plan-modal .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+}
+
+/* Адаптация для небольших экранов */
+
+@media (max-width: 600px) {
+    #transport-plan-modal .modal-panel {
+        padding: 36px 20px;
+    }
+}
+
+/* Ошибки формирования плана перевозки */
+
+#transport-plan-modal .transport-plan-error {
+    margin: 15px 0;
+    padding: 12px 18px;
+
+    background-color: #FCEAEA;
+    border-radius: 12px;
+
+    color: #A33333;
+    font-size: 14px;
+    text-align: center;
+}
+
+#transport-plan-modal .transport-plan-error[hidden] {
+    display: none;
+}
+
+/* Прокрутка только списка вариантов перевозки */
+
+#transport-plan-modal .transport-plan-options {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #B5B5B5 transparent;
+}
